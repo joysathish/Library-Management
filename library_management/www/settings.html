@@ -1,0 +1,73 @@
+{% extends "templates/web.html" %}
+
+{% block page_content %}
+
+<div class="container-fluid">
+
+    <h2 class="mb-4 font-weight-bold text-dark">Library Settings</h2>
+
+    <div class="card shadow-sm border-0 col-md-6 p-0">
+        <div class="card-header bg-white py-3">
+            <h5 class="m-0 font-weight-bold text-primary">Global Configuration</h5>
+        </div>
+        <div class="card-body p-4">
+            <form id="settings-form">
+                <div class="form-group mb-4">
+                    <label class="font-weight-bold text-muted small text-uppercase">Default Loan Period (Days)</label>
+                    <div class="input-group">
+                        <div class="input-group-prepend">
+                            <span class="input-group-text bg-light border-right-0"><i class="fa fa-calendar"></i></span>
+                        </div>
+                        <input type="number" id="loan_period" class="form-control border-left-0" value="{{ loan_period }}" placeholder="e.g. 30">
+                    </div>
+                </div>
+
+                <div class="form-group mb-4">
+                    <label class="font-weight-bold text-muted small text-uppercase">Maximum Articles per Member</label>
+                    <div class="input-group">
+                        <div class="input-group-prepend">
+                            <span class="input-group-text bg-light border-right-0"><i class="fa fa-book"></i></span>
+                        </div>
+                        <input type="number" id="max_articles" class="form-control border-left-0" value="{{ max_articles }}" placeholder="e.g. 5">
+                    </div>
+                </div>
+
+                <hr class="my-4">
+
+                <button type="submit" class="btn btn-primary btn-block py-2 font-weight-bold shadow-sm">
+                    <i class="fa fa-save mr-2"></i> Update Settings
+                </button>
+            </form>
+        </div>
+    </div>
+
+</div>
+
+<script>
+(function() {
+    const form = document.getElementById("settings-form");
+    if (!form) return;
+
+    form.addEventListener("submit", async function(e){
+        e.preventDefault();
+
+        frappe.call({
+            method: "library_management.api.update_settings",
+            args: {
+                loan_period: document.getElementById("loan_period").value,
+                max_articles: document.getElementById("max_articles").value
+            },
+            callback: function(r) {
+                if (r.message && r.message.success) {
+                    frappe.show_alert({
+                        message: "Settings updated successfully!",
+                        indicator: "green"
+                    });
+                }
+            }
+        });
+    });
+})();
+</script>
+
+{% endblock %}

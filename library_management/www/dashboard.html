@@ -1,0 +1,100 @@
+{% extends "templates/web.html" %}
+
+{% block page_content %}
+
+<div class="container mt-4">
+
+    <h1 class="mb-4">Library Dashboard</h1>
+
+    <div class="row">
+
+        <div class="col-md-4 mb-3">
+            <div class="card text-center">
+                <div class="card-body">
+                    <h5>Total Articles</h5>
+                    <h2 id="total_articles">0</h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4 mb-3">
+            <div class="card text-center">
+                <div class="card-body">
+                    <h5>Available Articles</h5>
+                    <h2 id="available_articles">0</h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4 mb-3">
+            <div class="card text-center">
+                <div class="card-body">
+                    <h5>Issued Articles</h5>
+                    <h2 id="issued_articles">0</h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4 mb-3">
+            <div class="card text-center">
+                <div class="card-body">
+                    <h5>Members</h5>
+                    <h2 id="members">0</h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4 mb-3">
+            <div class="card text-center">
+                <div class="card-body">
+                    <h5>Memberships</h5>
+                    <h2 id="memberships">0</h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4 mb-3">
+            <div class="card text-center">
+                <div class="card-body">
+                    <h5>Transactions</h5>
+                    <h2 id="transactions">0</h2>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", async function () {
+
+        const response = await fetch(
+            "/api/method/library_management.api.get_dashboard"
+        );
+
+        const data = await response.json();
+        const d = data.message;
+
+        document.getElementById("total_articles").innerText =
+            d.total_articles || 0;
+
+        document.getElementById("available_articles").innerText =
+            d.available_articles || 0;
+
+        document.getElementById("issued_articles").innerText =
+            d.issued_articles || 0;
+
+        document.getElementById("members").innerText =
+            d.members || 0;
+
+        document.getElementById("memberships").innerText =
+            d.memberships || 0;
+
+        document.getElementById("transactions").innerText =
+            d.transactions || 0;
+
+    });
+</script>
+
+{% endblock %}

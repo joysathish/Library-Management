@@ -139,7 +139,7 @@ app_license = "mit"
 # 		"on_trash": "method"
 # 	}
 # }
-
+override_whitelisted_methods = {}
 # Scheduled Tasks
 # ---------------
 

@@ -1,0 +1,241 @@
+{% extends "templates/web.html" %}
+
+{% block page_content %}
+
+<div class="container-fluid">
+
+    <h2 class="mb-4">
+        Library Transactions
+    </h2>
+
+    <div class="card mb-4 shadow-sm border-0">
+
+        <div class="card-body">
+
+            <h4 class="mb-4 font-weight-bold text-primary">
+                Quick Action: Issue / Return
+            </h4>
+
+            <form id="transaction-form">
+
+                <div class="row">
+
+                    <div class="col-md-4 mb-2">
+                        <label class="font-weight-bold small text-uppercase text-muted">Member</label>
+                        <select id="library_member" class="form-control" required>
+                            <option value="">Select Member</option>
+                            {% for member in members %}
+                            <option value="{{ member.name }}">{{ member.full_name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="col-md-4 mb-2">
+                        <label class="font-weight-bold small text-uppercase text-muted">Article</label>
+                        <select id="article" class="form-control" required>
+                            <option value="">Select Article</option>
+                            {% for article in articles %}
+                            <option value="{{ article.name }}">
+                                {{ article.article_name }} ({{ article.status }})
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="col-md-4 mb-2">
+                        <label class="font-weight-bold d-block small text-uppercase text-muted">Actions</label>
+                        <button type="button" class="btn btn-success px-4 mr-2" onclick="handleIssue()">
+                            <i class="fa fa-arrow-up"></i> Issue
+                        </button>
+                        <button type="button" class="btn btn-warning px-4" onclick="handleReturn()">
+                            <i class="fa fa-arrow-down"></i> Return
+                        </button>
+                    </div>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+    <div class="card shadow-sm border-0">
+
+        <div class="card-body">
+
+            <h4 class="mb-4 font-weight-bold text-primary">
+                Recent Transaction History
+            </h4>
+
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead class="bg-light">
+                        <tr>
+                            <th>ID</th>
+                            <th>Article</th>
+                            <th>Member</th>
+                            <th>Type</th>
+                            <th>Date</th>
+                            <th class="text-right">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for transaction in transactions %}
+                        <tr>
+                            <td class="small text-muted">{{ transaction.name }}</td>
+                            <td class="font-weight-bold">{{ transaction.article }}</td>
+                            <td>{{ transaction.library_member }}</td>
+                            <td>
+                                {% if transaction.type == "Issue" %}
+                                <span class="badge badge-success px-3 py-1">Issue</span>
+                                {% else %}
+                                <span class="badge badge-warning px-3 py-1">Return</span>
+                                {% endif %}
+                            </td>
+                            <td class="text-muted">{{ transaction.date }}</td>
+                            <td class="text-right">
+                                <div class="btn-group">
+                                    <button class="btn btn-sm btn-primary" onclick='edit_transaction({{ transaction | tojson | safe }})'>
+                                        <i class="fa fa-pencil"></i>
+                                    </button>
+                                    <button class="btn btn-sm btn-danger" onclick="delete_doc('Library Transaction', '{{ transaction.name }}')">
+                                        <i class="fa fa-trash"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- Edit Transaction Modal -->
+<div class="modal fade" id="editTransactionModal" tabindex="-1" role="dialog">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content border-0 shadow-lg">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title font-weight-bold">Edit Transaction</h5>
+                <button type="button" class="close text-white" data-dismiss="modal"><span>&times;</span></button>
+            </div>
+            <div class="modal-body p-4">
+                <input type="hidden" id="edit_transaction_id">
+                <div class="form-group">
+                    <label class="font-weight-bold small text-uppercase">Type</label>
+                    <select id="edit_type" class="form-control">
+                        <option value="Issue">Issue</option>
+                        <option value="Return">Return</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="font-weight-bold small text-uppercase">Date</label>
+                    <input type="date" id="edit_date" class="form-control">
+                </div>
+            </div>
+            <div class="modal-footer bg-light">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary px-4" onclick="save_transaction_edit()">Save Changes</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+(function() {
+    // Pre-select article if passed in URL
+    const urlParams = new URLSearchParams(window.location.search);
+    const articleParam = urlParams.get('article');
+    if (articleParam) {
+        $("#article").val(articleParam);
+    }
+
+    window.edit_transaction = function(trans) {
+        $("#edit_transaction_id").val(trans.name);
+        $("#edit_type").val(trans.type);
+        $("#edit_date").val(trans.date);
+        $('#editTransactionModal').modal('show');
+    };
+
+    window.save_transaction_edit = function() {
+        const name = $("#edit_transaction_id").val();
+        const data = {
+            type: $("#edit_type").val(),
+            date: $("#edit_date").val()
+        };
+
+        frappe.call({
+            method: "library_management.api.update_doc",
+            args: { doctype: "Library Transaction", name: name, data: data },
+            callback: function(r) {
+                if (r.message && r.message.success) {
+                    $('#editTransactionModal').modal('hide');
+                    frappe.show_alert({ message: "Transaction Updated", indicator: "green" });
+                    location.reload();
+                }
+            }
+        });
+    };
+
+    window.handleIssue = function() {
+        const article = document.getElementById("article").value;
+        const member = document.getElementById("library_member").value;
+
+        if (!article || !member) {
+            frappe.msgprint("Please select both an article and a member.");
+            return;
+        }
+
+        frappe.call({
+            method: "library_management.api.issue_article",
+            args: {
+                article: article,
+                library_member: member
+            },
+            callback: function(r) {
+                if (r.message && r.message.success) {
+                    frappe.show_alert({
+                        message: "Article issued successfully!",
+                        indicator: "green"
+                    });
+                    location.reload();
+                }
+            }
+        });
+    };
+
+    window.handleReturn = function() {
+        const article = document.getElementById("article").value;
+        const member = document.getElementById("library_member").value;
+
+        if (!article || !member) {
+            frappe.msgprint("Please select both an article and a member.");
+            return;
+        }
+
+        frappe.call({
+            method: "library_management.api.return_article",
+            args: {
+                article: article,
+                library_member: member
+            },
+            callback: function(r) {
+                if (r.message && r.message.success) {
+                    frappe.show_alert({
+                        message: "Article returned successfully!",
+                        indicator: "green"
+                    });
+                    location.reload();
+                }
+            }
+        });
+    };
+})();
+</script>
+
+{% endblock %}

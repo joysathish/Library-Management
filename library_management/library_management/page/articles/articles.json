@@ -1,0 +1,23 @@
+{
+    "content": null,
+    "creation": "2026-06-10 12:19:39.856854",
+    "docstatus": 0,
+    "doctype": "Page",
+    "idx": 0,
+    "modified": "2026-06-10 12:19:39.856854",
+    "modified_by": "Administrator",
+    "module": "Library Management",
+    "name": "articles",
+    "owner": "Administrator",
+    "page_name": "articles",
+    "roles": [
+     {
+      "role": "All"
+     }
+    ],
+    "script": null,
+    "standard": "Yes",
+    "style": null,
+    "system_page": 1,
+    "title": "Articles"
+   }

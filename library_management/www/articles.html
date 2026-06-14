@@ -1,0 +1,55 @@
+{% extends "templates/web.html" %}
+
+{% block page_content %}
+
+<div class="container-fluid">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="font-weight-bold text-dark">Library Articles</h2>
+        <button class="btn btn-primary px-4 shadow-sm" onclick="new_article()">
+            <i class="fa fa-plus mr-1"></i> Add Article
+        </button>
+    </div>
+
+    <div class="row">
+        {% for article in articles %}
+        <div class="col-md-3 mb-4">
+            <div class="card h-100 shadow-sm border-0">
+                <a href="#" data-url="/article?name={{ article.name }}" class="nav-link-portal text-decoration-none p-0">
+                    {% if article.image %}
+                    <img src="{{ article.image }}" class="card-img-top" style="height:200px;object-fit:cover;">
+                    {% else %}
+                    <div class="bg-light d-flex align-items-center justify-content-center" style="height:200px;">
+                        <i class="fa fa-book fa-3x text-secondary"></i>
+                    </div>
+                    {% endif %}
+                </a>
+                <div class="card-body">
+                    <a href="#" data-url="/article?name={{ article.name }}" class="nav-link-portal text-decoration-none">
+                        <h5 class="font-weight-bold mb-2 text-dark">{{ article.article_name }}</h5>
+                    </a>
+                    <p class="text-muted small mb-1"><strong>Author:</strong> {{ article.author }}</p>
+                    <p class="text-muted small mb-1"><strong>ISBN:</strong> {{ article.isbn }}</p>
+                    <p class="text-muted small mb-3"><strong>Publisher:</strong> {{ article.publisher }}</p>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="badge badge-{{ 'success' if article.status == 'Available' else 'warning' }} px-3 py-1">
+                            {{ article.status }}
+                        </span>
+                        <div class="btn-group shadow-sm">
+                            <button class="btn btn-outline-primary btn-sm" onclick='edit_article({{ article | tojson }})'>
+                                <i class="fa fa-pencil"></i>
+                            </button>
+                            <button class="btn btn-outline-danger btn-sm" onclick="delete_doc('Article', '{{ article.name }}')">
+                                <i class="fa fa-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+</div>
+
+{% endblock %}

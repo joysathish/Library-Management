@@ -1,0 +1,180 @@
+{% extends "templates/web.html" %}
+
+{% block page_content %}
+
+<div class="container-fluid">
+
+    <h2 class="mb-4">Library Memberships</h2>
+
+    <div class="card shadow-sm border-0 mb-4">
+        <div class="card-body">
+            <h5 class="font-weight-bold text-primary mb-3">Create New Membership</h5>
+            <form id="membership-form">
+                <div class="row">
+                    <div class="col-md-3 mb-2">
+                        <select id="library_member" class="form-control" required>
+                            <option value="">Select Member</option>
+                            {% for member in members %}
+                            <option value="{{ member.name }}">{{ member.full_name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-3 mb-2">
+                        <input type="date" id="from_date" class="form-control" required>
+                    </div>
+                    <div class="col-md-3 mb-2">
+                        <input type="date" id="to_date" class="form-control" required>
+                    </div>
+                    <div class="col-md-2 mb-2 d-flex align-items-center">
+                        <div class="custom-control custom-checkbox">
+                            <input type="checkbox" class="custom-control-input" id="is_paid">
+                            <label class="custom-control-label" for="is_paid">Is Paid</label>
+                        </div>
+                    </div>
+                    <div class="col-md-1">
+                        <button class="btn btn-primary">Save</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="card shadow-sm border-0">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead class="bg-light">
+                        <tr>
+                            <th>ID</th>
+                            <th>Member</th>
+                            <th>From Date</th>
+                            <th>To Date</th>
+                            <th>Paid Status</th>
+                            <th class="text-right">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for membership in memberships %}
+                        <tr>
+                            <td>{{ membership.name }}</td>
+                            <td>{{ membership.full_name }}</td>
+                            <td>{{ membership.from_date }}</td>
+                            <td>{{ membership.to_date }}</td>
+                            <td>
+                                {% if membership.is_paid %}
+                                <span class="badge badge-success px-3 py-1">Paid</span>
+                                {% else %}
+                                <span class="badge badge-danger px-3 py-1">Unpaid</span>
+                                {% endif %}
+                            </td>
+                            <td class="text-right">
+                                <div class="btn-group">
+                                    <button class="btn btn-sm btn-primary" onclick='edit_membership({{ membership | tojson | safe }})'>
+                                        <i class="fa fa-pencil"></i>
+                                    </button>
+                                    <button class="btn btn-sm btn-danger" onclick="delete_doc('Library Membership', '{{ membership.name }}')">
+                                        <i class="fa fa-trash"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<!-- Membership Modal -->
+<div class="modal fade" id="membershipModal" tabindex="-1" role="dialog">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content border-0 shadow-lg">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title font-weight-bold">Edit Membership</h5>
+                <button type="button" class="close text-white" data-dismiss="modal"><span>&times;</span></button>
+            </div>
+            <div class="modal-body p-4">
+                <input type="hidden" id="membership_id">
+                <div class="form-group">
+                    <label class="font-weight-bold small text-uppercase">From Date</label>
+                    <input type="date" id="edit_from_date" class="form-control">
+                </div>
+                <div class="form-group">
+                    <label class="font-weight-bold small text-uppercase">To Date</label>
+                    <input type="date" id="edit_to_date" class="form-control">
+                </div>
+                <div class="custom-control custom-checkbox mt-3">
+                    <input type="checkbox" class="custom-control-input" id="edit_is_paid">
+                    <label class="custom-control-label font-weight-bold" for="edit_is_paid">Is Paid</label>
+                </div>
+            </div>
+            <div class="modal-footer bg-light">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary px-4" onclick="save_membership_edit()">Save Changes</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+(function() {
+    window.edit_membership = function(ms) {
+        $("#membership_id").val(ms.name);
+        $("#edit_from_date").val(ms.from_date);
+        $("#edit_to_date").val(ms.to_date);
+        $("#edit_is_paid").prop("checked", ms.is_paid ? true : false);
+        $('#membershipModal').modal('show');
+    };
+
+    window.save_membership_edit = function() {
+        const name = $("#membership_id").val();
+        const data = {
+            from_date: $("#edit_from_date").val(),
+            to_date: $("#edit_to_date").val(),
+            is_paid: $("#edit_is_paid").is(":checked") ? 1 : 0
+        };
+
+        frappe.call({
+            method: "library_management.api.update_doc",
+            args: { doctype: "Library Membership", name: name, data: data },
+            callback: function(r) {
+                if (r.message && r.message.success) {
+                    $('#membershipModal').modal('hide');
+                    frappe.show_alert({ message: "Membership Updated", indicator: "green" });
+                    location.reload();
+                }
+            }
+        });
+    };
+
+    const form = document.getElementById("membership-form");
+    if (!form) return;
+
+    form.addEventListener("submit", async function(e){
+        e.preventDefault();
+
+        frappe.call({
+            method: "library_management.api.create_membership",
+            args: {
+                library_member: document.getElementById("library_member").value,
+                from_date: document.getElementById("from_date").value,
+                to_date: document.getElementById("to_date").value,
+                is_paid: document.getElementById("is_paid").checked ? 1 : 0
+            },
+            callback: function(r) {
+                if (r.message && r.message.success) {
+                    frappe.show_alert({
+                        message: "Membership created successfully!",
+                        indicator: "green"
+                    });
+                    location.reload();
+                }
+            }
+        });
+    });
+})();
+</script>
+
+{% endblock %}

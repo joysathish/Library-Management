@@ -1,0 +1,99 @@
+{% extends "templates/web.html" %}
+
+{% block page_content %}
+
+{% if not article %}
+<div class="container-fluid">
+    <div class="alert alert-warning mt-5">
+        <h4 class="alert-heading">Article Not Found</h4>
+        <p>The article you are looking for does not exist or has been deleted.</p>
+        <hr>
+        <a href="#" data-url="/articles" class="nav-link-portal btn btn-primary">Back to Articles</a>
+    </div>
+</div>
+{% else %}
+<div class="container-fluid">
+    <div class="mb-4">
+        <a href="#" data-url="/articles" class="nav-link-portal btn btn-link text-muted p-0 mb-3">
+            <i class="fa fa-arrow-left mr-1"></i> Back to Articles
+        </a>
+        <div class="d-flex justify-content-between align-items-start">
+            <h1 class="font-weight-bold text-dark">{{ article.article_name }}</h1>
+            <div class="btn-group shadow-sm">
+                <button class="btn btn-primary px-4" onclick='edit_article({{ article_json | safe }})'>
+                    <i class="fa fa-pencil mr-1"></i> Edit
+                </button>
+                <button class="btn btn-danger px-4" onclick="delete_doc('Article', '{{ article.name }}')">
+                    <i class="fa fa-trash mr-1"></i> Delete
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-4 mb-4">
+            <div class="card shadow-sm border-0">
+                {% if article.image %}
+                <img src="{{ article.image }}" class="card-img-top rounded" style="max-height: 500px; object-fit: cover;">
+                {% else %}
+                <div class="bg-light d-flex align-items-center justify-content-center rounded" style="height: 400px;">
+                    <i class="fa fa-book fa-5x text-secondary"></i>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        <div class="col-md-8">
+            <div class="card shadow-sm border-0 h-100">
+                <div class="card-body p-4">
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <label class="small text-uppercase font-weight-bold text-muted mb-1">Author</label>
+                            <h5 class="text-dark">{{ article.author }}</h5>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="small text-uppercase font-weight-bold text-muted mb-1">Status</label>
+                            <div>
+                                <span class="badge badge-{{ 'success' if article.status == 'Available' else 'warning' }} px-3 py-2">
+                                    {{ article.status }}
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <label class="small text-uppercase font-weight-bold text-muted mb-1">ISBN</label>
+                            <h5 class="text-dark">{{ article.isbn }}</h5>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="small text-uppercase font-weight-bold text-muted mb-1">Publisher</label>
+                            <h5 class="text-dark">{{ article.publisher }}</h5>
+                        </div>
+                    </div>
+
+                    {% if article.description %}
+                    <div class="mb-4">
+                        <label class="small text-uppercase font-weight-bold text-muted mb-1">Description</label>
+                        <div class="text-muted">{{ article.description | safe }}</div>
+                    </div>
+                    {% endif %}
+
+                    <hr class="my-4">
+
+                    <h5 class="font-weight-bold text-dark mb-3">Quick Actions</h5>
+                    <div class="d-flex flex-wrap">
+                        <a href="#" data-url="/memberships" class="nav-link-portal btn btn-info px-4 py-2 mr-3 mb-2 shadow-sm">
+                            <i class="fa fa-id-card mr-2"></i> Library Membership
+                        </a>
+                        <a href="#" data-url="/transactions?article={{ article.name }}" class="nav-link-portal btn btn-success px-4 py-2 mb-2 shadow-sm">
+                            <i class="fa fa-exchange mr-2"></i> Library Transaction
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+{% endblock %}
